@@ -45,6 +45,9 @@ if settings.storage_backend == "local":
     from pathlib import Path
     Path(settings.upload_dir).mkdir(parents=True, exist_ok=True)
     app.mount("/uploads", StaticFiles(directory=settings.upload_dir), name="uploads")
+    static_dir = Path(__file__).parent / "static"
+    if static_dir.exists():
+        app.mount("/static", StaticFiles(directory=static_dir), name="static")
 
 for router in [
     auth.router, services.router, tributes.router, biography.router,
