@@ -1,4 +1,6 @@
+import mimetypes
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -10,14 +12,18 @@ from slowapi.util import get_remote_address
 from app.api import (
     admin, announcements, announcers, auth, biography,
     condolences, gallery, rsvp, services, tributes,
+    admin_crud, admin_stats,
 )
-from app.api import admin_crud
-from app.api import admin_stats
 from app.core.config import settings
 from app.db.session import engine
 from app.db.base import Base
 from app import models  # noqa: F401  (registers models)
 from app.db.seed import run_seed
+
+# Register webp MIME type BEFORE StaticFiles is initialized —
+# some Python/Windows installs don't know .webp, which makes FastAPI
+# serve the files as text/plain.
+mimetypes.add_type("image/webp", ".webp")
 
 limiter = Limiter(key_func=get_remote_address)
 
@@ -41,13 +47,15 @@ app.add_middleware(
 app.state.limiter = limiter
 app.add_middleware(SlowAPIMiddleware)
 
+# Uploads (ephemeral on Render — kept for local dev; seeded photos live in /static)
 if settings.storage_backend == "local":
-    from pathlib import Path
     Path(settings.upload_dir).mkdir(parents=True, exist_ok=True)
     app.mount("/uploads", StaticFiles(directory=settings.upload_dir), name="uploads")
-    static_dir = Path(__file__).parent / "static"
-    if static_dir.exists():
-        app.mount("/static", StaticFiles(directory=static_dir), name="static")
+
+# Static gallery / children / family photos (committed to Git)
+static_dir = Path(__file__).parent / "static"
+static_dir.mkdir(parents=True, exist_ok=True)
+app.mount("/static", StaticFiles(directory=static_dir), name="static")
 
 for router in [
     auth.router, services.router, tributes.router, biography.router,
