@@ -28,7 +28,7 @@ def create_condolence(payload: CondolenceIn, request: Request, db: Session = Dep
     c = Condolence(
         name=payload.name,
         message=payload.message,
-        approved=False,
+        approved=True,
         ip_hash=sha256(ip.encode()).hexdigest(),
     )
     db.add(c)
