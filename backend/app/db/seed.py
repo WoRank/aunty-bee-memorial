@@ -8,6 +8,8 @@ from app.models.announcer import Announcer
 from app.models.biography import BiographyEntry
 from app.models.service_event import ServiceEvent
 from app.models.tribute import Tribute
+from app.models.photo import Photo
+from pathlib import Path
 
 
 def run_seed() -> None:
@@ -144,6 +146,27 @@ def run_seed() -> None:
             ]
             for i, (name, title, role) in enumerate(sample, start=1):
                 db.add(Announcer(name=name, title=title, role=role, order=i))
+            db.commit()
+
+        # --- Seed photos from app/static/{children,family,gallery} ---
+        if db.query(Photo).count() == 0:
+            base = Path(__file__).resolve().parent.parent / "static"
+            order = 1
+            for album, sub in [("children", "children"), ("family", "family"), ("public", "gallery")]:
+                folder = base / sub
+                if not folder.exists():
+                    continue
+                for f in sorted(folder.glob("*.webp")):
+                    url = f"/static/{sub}/{f.name}"
+                    db.add(Photo(
+                        url=url,
+                        thumb_url=url,
+                        caption=f.stem.replace("-", " ").title(),
+                        album=album,
+                        approved=True,
+                        order=order,
+                    ))
+                    order += 1
             db.commit()
     finally:
         db.close()
