@@ -23,8 +23,6 @@ export default function BottomNav() {
       aria-label="Primary"
       className="fixed left-0 right-0 bottom-0 z-[60] bg-white border-t border-navy/10 shadow-[0_-4px_20px_-8px_rgba(20,33,61,0.15)]"
       style={{
-        paddingBottom: "env(safe-area-inset-bottom, 0px)",
-        // fallback for older browsers that don't support env()
         paddingBottom: "max(env(safe-area-inset-bottom, 0px), 0px)",
       }}
     >
