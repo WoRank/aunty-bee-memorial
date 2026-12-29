@@ -2,7 +2,9 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from pydantic import BaseModel
 from typing import Optional
+from pathlib import Path
 from app.core.deps import get_db, require_roles
+from app.core.config import settings
 from app.models.service_event import ServiceEvent
 from app.models.tribute import Tribute
 from app.models.biography import BiographyEntry
@@ -153,7 +155,32 @@ def admin_update_photo(pid: int, p: dict, db: Session = Depends(get_db)):
 def admin_delete_photo(pid: int, db: Session = Depends(get_db)):
     obj = db.get(Photo, pid)
     if not obj: raise HTTPException(404, "Not found")
-    db.delete(obj); db.commit(); return {"ok": True}
+
+    # Remove the file on disk if it's a static-seeded photo
+    url = obj.url or ""
+    if url.startswith("/static/"):
+        rel = url[len("/static/"):]
+        static_root = Path(__file__).resolve().parent.parent / "static"
+        file_path = static_root / rel
+        try:
+            if file_path.exists() and file_path.is_file():
+                file_path.unlink()
+        except Exception:
+            pass  # don't block the DB delete on file errors
+
+    # Also clean up any uploaded file (legacy /uploads/...)
+    if url.startswith("/uploads/"):
+        try:
+            upload_root = Path(settings.upload_dir).resolve()
+            file_path = upload_root / url[len("/uploads/"):]
+            if file_path.exists() and file_path.is_file():
+                file_path.unlink()
+        except Exception:
+            pass
+
+    db.delete(obj)
+    db.commit()
+    return {"ok": True}
 
 @router.get("/condolences")
 def admin_list_condolences(db: Session = Depends(get_db)):
@@ -209,4 +236,3 @@ def admin_list_codes(db: Session = Depends(get_db)):
 def admin_revoke_code(cid: int, db: Session = Depends(get_db)):
     obj = db.get(AccessCode, cid)
     if not obj: raise HTTPException(404, "Not found")
-    obj.revoked = True; db.commit(); return {"ok": True}
