@@ -1,0 +1,14 @@
+fastapi==0.115.*
+uvicorn[standard]
+sqlalchemy==2.*
+alembic
+psycopg[binary]
+pydantic-settings
+python-jose[cryptography]
+passlib[bcrypt]
+python-multipart
+pillow
+httpx
+pywebpush
+slowapi            # rate limiting
+pytest
