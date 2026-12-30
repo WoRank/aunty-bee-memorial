@@ -5,13 +5,8 @@ import { api } from "../lib/api";
 
 export default function Rsvp() {
   const [form, setForm] = useState({
-    household_name: "",
-    guest_name: "",
-    phone: "",
-    attending_count: 1,
-    events: ["burial"],
-    transport_needed: false,
-    notes: "",
+    household_name: "", guest_name: "", phone: "",
+    attending_count: 1, events: ["burial"], transport_needed: false, notes: "",
   });
   const [done, setDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -26,23 +21,23 @@ export default function Rsvp() {
       setDone(true);
     } catch (err: any) {
       setError(err?.response?.data?.detail ?? "Could not submit RSVP");
-    } finally {
-      setBusy(false);
-    }
+    } finally { setBusy(false); }
   }
 
   if (done) {
     return (
       <>
         <AppBar title="RSVP" />
-        <main className="max-w-2xl mx-auto px-5 py-16 pb-28 text-center">
-          <div className="w-16 h-16 mx-auto rounded-full bg-gold/15 flex items-center justify-center text-gold">
-            <Icon name="dove" className="w-7 h-7" />
+        <main className="max-w-2xl mx-auto px-4 py-16 pb-32 text-center">
+          <div className="glass rounded-3xl p-10 animate-fade-up">
+            <div className="w-20 h-20 mx-auto rounded-2xl bg-gradient-to-br from-gold to-gold-light text-navy flex items-center justify-center shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_12px_32px_-8px_rgba(184,145,47,0.5)]">
+              <Icon name="dove" className="w-9 h-9" strokeWidth={1.6} />
+            </div>
+            <h2 className="font-serif text-2xl font-semibold mt-6 text-navy">Thank you</h2>
+            <p className="text-navy/70 mt-2 text-sm leading-relaxed max-w-xs mx-auto">
+              Your RSVP has been recorded. The family is grateful for your support.
+            </p>
           </div>
-          <h2 className="display text-2xl mt-5">Thank you</h2>
-          <p className="text-navy/70 mt-2 text-sm">
-            Your RSVP has been recorded. The family is grateful for your support.
-          </p>
         </main>
       </>
     );
@@ -51,55 +46,46 @@ export default function Rsvp() {
   return (
     <>
       <AppBar title="RSVP" subtitle="Let us know you're coming" />
-      <main className="max-w-2xl mx-auto px-5 py-6 pb-28">
-        <form onSubmit={submit} className="card p-6 space-y-5">
-          <div>
-            <label className="label-caps block mb-2">Household name</label>
-            <input
-              value={form.household_name}
-              onChange={(e) => setForm({ ...form, household_name: e.target.value })}
-              className="input"
-              placeholder="e.g. The Mensah Family"
-              required
-            />
+      <main className="max-w-2xl mx-auto px-4 py-6 pb-32">
+
+        <div className="glass rounded-3xl p-6 mb-5 text-center animate-fade-up">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-gold">Kindly respond</p>
+          <h2 className="font-serif text-2xl font-semibold text-navy mt-1.5 leading-tight">Will you join us?</h2>
+          <p className="text-xs text-navy/60 mt-1.5">Friday, 29 January 2027</p>
+        </div>
+
+        <form onSubmit={submit} className="ui-card p-5 space-y-5 animate-fade-up stagger-1">
+          <div className="space-y-2">
+            <label className="ui-label block">Household name</label>
+            <input value={form.household_name} onChange={(e) => setForm({ ...form, household_name: e.target.value })}
+              className="ui-input" placeholder="The Mensah Family" required />
           </div>
-          <div>
-            <label className="label-caps block mb-2">Your name</label>
-            <input
-              value={form.guest_name}
-              onChange={(e) => setForm({ ...form, guest_name: e.target.value })}
-              className="input"
-              placeholder="e.g. Akua Mensah"
-              required
-            />
+          <div className="space-y-2">
+            <label className="ui-label block">Your name</label>
+            <input value={form.guest_name} onChange={(e) => setForm({ ...form, guest_name: e.target.value })}
+              className="ui-input" placeholder="Akua Mensah" required />
           </div>
-          <div>
-            <label className="label-caps block mb-2">Phone (optional)</label>
-            <input
-              value={form.phone}
-              onChange={(e) => setForm({ ...form, phone: e.target.value })}
-              className="input"
-              placeholder="+233 …"
-            />
+          <div className="space-y-2">
+            <label className="ui-label block">
+              Phone <span className="normal-case font-normal tracking-normal text-navy/40">(optional)</span>
+            </label>
+            <input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })}
+              className="ui-input" placeholder="+233 …" inputMode="tel" />
           </div>
-          <div>
-            <label className="label-caps block mb-2">Number attending</label>
-            <input
-              type="number"
-              min={1}
-              max={50}
-              value={form.attending_count}
+          <div className="space-y-2">
+            <label className="ui-label block">Number attending</label>
+            <input type="number" min={1} max={50} value={form.attending_count}
               onChange={(e) => setForm({ ...form, attending_count: Number(e.target.value) })}
-              className="input"
-              required
-            />
+              className="ui-input" required />
           </div>
 
           {error && (
-            <p className="text-red-600 text-sm bg-red-50 rounded-lg py-2 px-3">{error}</p>
+            <p className="text-destructive text-sm bg-destructive/5 border border-destructive/20 rounded-2xl py-2.5 px-3">
+              {error}
+            </p>
           )}
 
-          <button disabled={busy} className="btn-primary w-full">
+          <button disabled={busy} className="ui-btn-primary w-full">
             <Icon name="pen" className="w-4 h-4" />
             {busy ? "Submitting…" : "Submit RSVP"}
           </button>

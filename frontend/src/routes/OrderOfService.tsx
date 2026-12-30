@@ -17,22 +17,30 @@ export default function OrderOfService() {
   return (
     <>
       <AppBar title="Order of Service" subtitle="Burial & Funeral" />
-      <main className="max-w-2xl mx-auto px-5 py-6 pb-28">
-        <div className="card-gold p-5 mb-6 text-center">
-          <p className="label-caps">Friday, 29th January 2027 · 9:00</p>
-          <h2 className="display text-2xl mt-1">Burial & Funeral Service</h2>
-          <p className="text-sm text-navy/70 mt-1">PCG Zimmermann Memorial, Nungua</p>
+      <main className="max-w-2xl mx-auto px-4 py-6 pb-32">
+
+        <div className="glass rounded-3xl p-6 mb-6 text-center animate-fade-up">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-gold">
+            Friday, 29 January 2027 · 9:00
+          </p>
+          <h2 className="font-serif text-2xl font-semibold text-navy mt-2 leading-tight">
+            Burial & Funeral Service
+          </h2>
+          <p className="text-sm text-navy/65 mt-1">PCG Zimmermann Memorial, Nungua</p>
         </div>
 
-        <ol className="space-y-3">
-          {sections.map((s) => (
-            <li key={s.order} className="card p-4 flex gap-4 items-start">
-              <span className="font-serif text-gold text-xl leading-none w-8 shrink-0">
-                {s.order}
+        <ol className="space-y-2.5">
+          {sections.map((s, i) => (
+            <li
+              key={s.order}
+              className={`ui-card p-4 flex gap-4 items-start animate-fade-up stagger-${(i % 6) + 1}`}
+            >
+              <span className="shrink-0 w-11 h-11 rounded-2xl bg-gradient-to-br from-navy to-navy-soft text-cream flex items-center justify-center shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]">
+                <span className="font-serif text-sm">{s.order}</span>
               </span>
-              <div className="min-w-0">
-                <p className="font-medium text-navy">{s.title}</p>
-                <p className="text-sm text-navy/65 mt-0.5">{s.content}</p>
+              <div className="min-w-0 flex-1 pt-1">
+                <p className="font-semibold text-navy text-[15px]">{s.title}</p>
+                <p className="text-sm text-navy/60 mt-0.5">{s.content}</p>
               </div>
             </li>
           ))}
@@ -42,7 +50,7 @@ export default function OrderOfService() {
           href="/order-of-service.pdf"
           target="_blank"
           rel="noreferrer"
-          className="btn-primary w-full mt-6"
+          className="ui-btn-primary w-full mt-6"
         >
           Download full booklet (PDF)
         </a>
