@@ -40,22 +40,7 @@ export default function Home() {
     <>
       <AppBar title="Aunty Bee Memorial" subtitle="In Loving Memory" />
       <main className="max-w-2xl mx-auto pb-28">
-        {live?.enabled && live.url && (
-          <Link
-            to="/live"
-            className="mx-4 mt-3 flex items-center gap-3 glass rounded-2xl p-3 border-red-500/30 animate-fade-up"
-          >
-            <span className="w-9 h-9 rounded-xl bg-red-500/15 text-red-600 flex items-center justify-center shrink-0">
-              <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
-            </span>
-            <div className="flex-1 min-w-0">
-              <p className="text-xs font-semibold uppercase tracking-wider text-red-600">Live now</p>
-              <p className="text-sm font-medium text-navy truncate">{live.title}</p>
-            </div>
-            <span className="text-xs font-semibold uppercase tracking-wider text-navy/70">Watch →</span>
-          </Link>
-        )}
-
+  
         {live?.enabled && live.url && (
           <Link
             to="/live"
