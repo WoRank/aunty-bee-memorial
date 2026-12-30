@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import AppBar from "../components/layout/AppBar";
+import AnnouncementBanner from "../components/ui/AnnouncementBanner";
 import Icon from "../components/ui/Icon";
+
 
 function useCountdown(target: string) {
   const [diff, setDiff] = useState(() => new Date(target).getTime() - Date.now());
@@ -31,6 +33,7 @@ export default function Home() {
     <>
       <AppBar title="Aunty Bee Memorial" subtitle="In Loving Memory" />
       <main className="max-w-2xl mx-auto pb-28">
+        <AnnouncementBanner />
 
         {/* Hero — full-bleed with frosted overlay */}
         <section className="relative px-3 pt-3">
