@@ -11,6 +11,7 @@ from app.models.condolence import Condolence
 from app.models.announcement import Announcement
 from app.models.audit_log import AuditLog
 from app.models.push_subscription import PushSubscription
+from app.models.app_setting import AppSetting
 
 __all__ = [
     "User",
@@ -26,4 +27,5 @@ __all__ = [
     "Announcement",
     "AuditLog",
     "PushSubscription",
+    "AppSetting",
 ]

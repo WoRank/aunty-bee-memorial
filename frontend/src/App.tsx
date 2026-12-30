@@ -19,6 +19,7 @@ import Location from "./routes/Location";
 import Gallery from "./routes/Gallery";
 import Admin from "./routes/Admin";
 import Announcements from "./routes/Announcements";
+import Live from "./routes/Live";
 import Condolences from "./routes/Condolences";
 
 function RequireAuth({ children }: { children: React.ReactNode }) {
@@ -47,6 +48,7 @@ export default function App() {
             <Route path="/admin" element={<RequireAuth><Admin /></RequireAuth>} />
             <Route path="/condolences" element={<RequireAuth><Condolences /></RequireAuth>} />
             <Route path="/announcements" element={<RequireAuth><Announcements /></RequireAuth>} />
+            <Route path="/live" element={<RequireAuth><Live /></RequireAuth>} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </div>

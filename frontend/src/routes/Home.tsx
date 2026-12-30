@@ -3,6 +3,8 @@ import { Link } from "react-router-dom";
 import AppBar from "../components/layout/AppBar";
 import AnnouncementBanner from "../components/ui/AnnouncementBanner";
 import Icon from "../components/ui/Icon";
+import { useQuery } from "@tanstack/react-query";
+import { api } from "../lib/api";
 
 
 function useCountdown(target: string) {
@@ -28,11 +30,48 @@ const actions = [
 
 export default function Home() {
   const { days, hours, mins } = useCountdown("2027-01-29T09:00:00Z");
+  const { data: live } = useQuery({
+    queryKey: ["live", "config"],
+    queryFn: async () => (await api.get<{ enabled: boolean; url: string; title: string }>("/api/live")).data,
+    refetchInterval: 30000,
+  });
 
   return (
     <>
       <AppBar title="Aunty Bee Memorial" subtitle="In Loving Memory" />
       <main className="max-w-2xl mx-auto pb-28">
+        {live?.enabled && live.url && (
+          <Link
+            to="/live"
+            className="mx-4 mt-3 flex items-center gap-3 glass rounded-2xl p-3 border-red-500/30 animate-fade-up"
+          >
+            <span className="w-9 h-9 rounded-xl bg-red-500/15 text-red-600 flex items-center justify-center shrink-0">
+              <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
+            </span>
+            <div className="flex-1 min-w-0">
+              <p className="text-xs font-semibold uppercase tracking-wider text-red-600">Live now</p>
+              <p className="text-sm font-medium text-navy truncate">{live.title}</p>
+            </div>
+            <span className="text-xs font-semibold uppercase tracking-wider text-navy/70">Watch →</span>
+          </Link>
+        )}
+
+        {live?.enabled && live.url && (
+          <Link
+            to="/live"
+            className="mx-4 mt-3 flex items-center gap-3 glass rounded-2xl p-3 border-red-500/30 animate-fade-up"
+          >
+            <span className="w-9 h-9 rounded-xl bg-red-500/15 text-red-600 flex items-center justify-center shrink-0">
+              <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
+            </span>
+            <div className="flex-1 min-w-0">
+              <p className="text-xs font-semibold uppercase tracking-wider text-red-600">Live now</p>
+              <p className="text-sm font-medium text-navy truncate">{live.title}</p>
+            </div>
+            <span className="text-xs font-semibold uppercase tracking-wider text-navy/70">Watch →</span>
+          </Link>
+        )}
+
         <AnnouncementBanner />
 
         {/* Hero — full-bleed with frosted overlay */}

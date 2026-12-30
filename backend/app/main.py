@@ -12,7 +12,7 @@ from slowapi.util import get_remote_address
 from app.api import (
     admin, announcements, announcers, auth, biography,
     condolences, gallery, rsvp, services, tributes,
-    admin_crud, admin_stats, push,
+    admin_crud, admin_stats, push, live,
 )
 from app.core.config import settings
 from app.db.session import engine
@@ -60,7 +60,7 @@ app.mount("/static", StaticFiles(directory=static_dir), name="static")
 for router in [
     auth.router, services.router, tributes.router, biography.router,
     announcers.router, gallery.router, rsvp.router, condolences.router,
-    announcements.router, admin.router, admin_crud.router, admin_stats.router, push.router,
+    announcements.router, admin.router, admin_crud.router, admin_stats.router, push.router, live.router,
 ]:
     app.include_router(router)
 

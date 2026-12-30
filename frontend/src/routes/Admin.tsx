@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import AppBar from "../components/layout/AppBar";
 import Icon from "../components/ui/Icon";
@@ -8,7 +8,21 @@ import AdminRsvps from "./AdminRsvps";
 import AdminAudit from "./AdminAudit";
 import AdminUsers from "./AdminUsers";
 
-type Tab = "overview" | "rsvps" | "services" | "tributes" | "bio" | "announcers" | "photos" | "condolences" | "announcements" | "codes" | "users" | "audit";
+type Tab =
+  | "overview"
+  | "rsvps"
+  | "services"
+  | "tributes"
+  | "bio"
+  | "announcers"
+  | "photos"
+  | "condolences"
+  | "announcements"
+  | "codes"
+  | "users"
+  | "audit"
+  | "live";
+
 const TABS: { id: Tab; label: string }[] = [
   { id: "overview", label: "Overview" },
   { id: "rsvps", label: "RSVPs" },
@@ -19,6 +33,7 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "photos", label: "Photos" },
   { id: "condolences", label: "Condolences" },
   { id: "announcements", label: "Announcements" },
+  { id: "live", label: "Live Stream" },
   { id: "codes", label: "Access Codes" },
   { id: "users", label: "Users" },
   { id: "audit", label: "Audit" },
@@ -34,32 +49,50 @@ export default function Admin() {
       const res = await api.get("/api/admin/rsvp/export", { responseType: "blob" });
       const url = URL.createObjectURL(res.data);
       const a = document.createElement("a");
-      a.href = url; a.download = "rsvp.csv"; a.click();
+      a.href = url;
+      a.download = "rsvp.csv";
+      a.click();
       URL.revokeObjectURL(url);
       setMsg("RSVP CSV downloaded.");
-    } catch { setMsg("Export failed"); }
+    } catch {
+      setMsg("Export failed");
+    }
   }
 
   return (
     <>
       <AppBar title="Admin" subtitle="Funeral Committee" />
-      <main className="max-w-3xl mx-auto px-5 py-6 pb-28 space-y-5">
-        {msg && <p className="text-sm text-navy/80 bg-gold/10 border border-gold/30 rounded-lg py-2 px-3">{msg}</p>}
+      <main className="max-w-3xl mx-auto px-4 py-6 pb-32 space-y-5">
+        {msg && (
+          <div className="glass rounded-2xl border-gold/30 py-2.5 px-3 text-sm text-navy/80">
+            {msg}
+          </div>
+        )}
 
         <div className="flex items-center gap-3">
-          <button onClick={exportRsvp} className="btn-primary flex-1"><Icon name="share" className="w-4 h-4" />Export RSVP CSV</button>
+          <button onClick={exportRsvp} className="ui-btn-primary flex-1">
+            <Icon name="share" className="w-4 h-4" />
+            Export RSVP CSV
+          </button>
         </div>
 
         <div className="flex flex-wrap gap-2 border-b border-navy/10 pb-2">
           {TABS.map((t) => (
-            <button key={t.id} onClick={() => setTab(t.id)}
-              className={`px-3 py-1.5 rounded-full text-xs uppercase tracking-wider transition ${tab === t.id ? "bg-navy text-cream" : "bg-navy/5 text-navy/70 hover:bg-navy/10"}`}>
+            <button
+              key={t.id}
+              onClick={() => setTab(t.id)}
+              className={`px-3 py-1.5 rounded-full text-[10px] font-semibold uppercase tracking-[0.14em] transition-all duration-200 ${
+                tab === t.id
+                  ? "bg-gradient-to-b from-navy to-navy-soft text-cream shadow-[0_2px_8px_-2px_rgba(20,33,61,0.5)]"
+                  : "bg-white/60 text-navy/65 hover:bg-white border border-navy/[0.06]"
+              }`}
+            >
               {t.label}
             </button>
           ))}
         </div>
 
-        <div className="card p-5">
+        <div className="glass rounded-3xl p-5">
           {tab === "overview" && <AdminDashboard />}
           {tab === "rsvps" && <AdminRsvps />}
           {tab === "services" && <ServicesTab qc={qc} setMsg={setMsg} />}
@@ -69,6 +102,7 @@ export default function Admin() {
           {tab === "photos" && <PhotosTab qc={qc} setMsg={setMsg} />}
           {tab === "condolences" && <CondolencesTab qc={qc} setMsg={setMsg} />}
           {tab === "announcements" && <AnnouncementsTab qc={qc} setMsg={setMsg} />}
+          {tab === "live" && <LiveTab setMsg={setMsg} />}
           {tab === "codes" && <CodesTab qc={qc} setMsg={setMsg} />}
           {tab === "users" && <AdminUsers />}
           {tab === "audit" && <AdminAudit />}
@@ -79,20 +113,48 @@ export default function Admin() {
 }
 
 function ServicesTab({ qc, setMsg }: any) {
-  const { data = [] } = useQuery({ queryKey: ["admin", "services"], queryFn: async () => (await api.get("/api/admin/services")).data });
+  const { data = [] } = useQuery({
+    queryKey: ["admin", "services"],
+    queryFn: async () => (await api.get("/api/admin/services")).data,
+  });
   const [editing, setEditing] = useState<any | null>(null);
-  const [form, setForm] = useState<any>({ title: "", type: "burial", start_at: "2027-01-29T09:00", venue_name: "", address: "", dress_code: "", notes: "", is_no_wake_keeping: false, order: 0 });
-  function reset() { setEditing(null); setForm({ title: "", type: "burial", start_at: "2027-01-29T09:00", venue_name: "", address: "", dress_code: "", notes: "", is_no_wake_keeping: false, order: 0 }); }
-  function startEdit(s: any) { setEditing(s); setForm({ title: s.title, type: s.type, start_at: s.start_at?.slice(0,16) ?? "", venue_name: s.venue_name, address: s.address ?? "", dress_code: s.dress_code ?? "", notes: s.notes ?? "", is_no_wake_keeping: s.is_no_wake_keeping, order: s.order }); }
+  const [form, setForm] = useState<any>({
+    title: "", type: "burial", start_at: "2027-01-29T09:00", venue_name: "",
+    address: "", dress_code: "", notes: "", is_no_wake_keeping: false, order: 0,
+  });
+
+  function reset() {
+    setEditing(null);
+    setForm({
+      title: "", type: "burial", start_at: "2027-01-29T09:00", venue_name: "",
+      address: "", dress_code: "", notes: "", is_no_wake_keeping: false, order: 0,
+    });
+  }
+  function startEdit(s: any) {
+    setEditing(s);
+    setForm({
+      title: s.title, type: s.type, start_at: s.start_at?.slice(0, 16) ?? "",
+      venue_name: s.venue_name, address: s.address ?? "", dress_code: s.dress_code ?? "",
+      notes: s.notes ?? "", is_no_wake_keeping: s.is_no_wake_keeping, order: s.order,
+    });
+  }
   async function save() {
     try {
-      if (editing) { await api.patch(`/api/admin/services/${editing.id}`, form); setMsg("Service updated"); }
-      else { await api.post("/api/admin/services", form); setMsg("Service added"); }
+      if (editing) {
+        await api.patch(`/api/admin/services/${editing.id}`, form);
+        setMsg("Service updated");
+      } else {
+        await api.post("/api/admin/services", form);
+        setMsg("Service added");
+      }
       qc.invalidateQueries({ queryKey: ["admin", "services"] });
       qc.invalidateQueries({ queryKey: ["services"] });
       reset();
-    } catch { setMsg("Failed to save service"); }
+    } catch {
+      setMsg("Failed to save service");
+    }
   }
+
   return (
     <div>
       <h2 className="display text-xl mb-3">Services</h2>
@@ -102,7 +164,15 @@ function ServicesTab({ qc, setMsg }: any) {
             <span className="truncate">{s.title} — {s.venue_name}</span>
             <div className="flex gap-2 shrink-0">
               <button onClick={() => startEdit(s)} className="text-xs text-navy/70">Edit</button>
-              <button onClick={async () => { await api.delete(`/api/admin/services/${s.id}`); qc.invalidateQueries({ queryKey: ["admin", "services"] }); }} className="text-red-600 text-xs">Delete</button>
+              <button
+                onClick={async () => {
+                  await api.delete(`/api/admin/services/${s.id}`);
+                  qc.invalidateQueries({ queryKey: ["admin", "services"] });
+                }}
+                className="text-red-600 text-xs"
+              >
+                Delete
+              </button>
             </div>
           </li>
         ))}
@@ -115,8 +185,8 @@ function ServicesTab({ qc, setMsg }: any) {
           <input className="input" placeholder="Start (ISO, e.g. 2027-01-29T09:00)" value={form.start_at} onChange={(e) => setForm({ ...form, start_at: e.target.value })} />
           <input className="input" placeholder="Dress code" value={form.dress_code} onChange={(e) => setForm({ ...form, dress_code: e.target.value })} />
           <div className="flex gap-2">
-            <button className="btn-primary flex-1" onClick={save}>{editing ? "Save changes" : "Add Service"}</button>
-            {editing && <button className="btn-ghost" onClick={reset}>Cancel</button>}
+            <button className="ui-btn-primary flex-1" onClick={save}>{editing ? "Save changes" : "Add Service"}</button>
+            {editing && <button className="ui-btn-outline" onClick={reset}>Cancel</button>}
           </div>
         </div>
       </div>
@@ -124,43 +194,46 @@ function ServicesTab({ qc, setMsg }: any) {
   );
 }
 
-function PhotosTab({ qc, setMsg }: any) {
-  const { data = [] } = useQuery({ queryKey: ["admin", "photos"], queryFn: async () => (await api.get("/api/admin/photos")).data });
-  async function del(id: number) { await api.delete(`/api/admin/photos/${id}`); qc.invalidateQueries({ queryKey: ["admin", "photos"] }); setMsg("Deleted"); }
-  async function approve(id: number) { await api.patch(`/api/admin/photos/${id}`, { approved: true }); qc.invalidateQueries({ queryKey: ["admin", "photos"] }); setMsg("Approved"); }
-  return (
-    <div>
-      <h2 className="display text-xl mb-3">Photos</h2>
-      <ul className="divide-y divide-navy/5">
-        {data.map((p: any) => (
-          <li key={p.id} className="py-2 flex items-center justify-between text-sm gap-2">
-            <span className="truncate">{p.caption || "(no caption)"} — {p.album} — {p.approved ? "✅" : "⏳"}</span>
-            <div className="flex gap-2 shrink-0">
-              {!p.approved && <button onClick={() => approve(p.id)} className="text-green-700 text-xs">Approve</button>}
-              <button onClick={() => del(p.id)} className="text-red-600 text-xs">Delete</button>
-            </div>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
 function TributesTab({ qc, setMsg }: any) {
-  const { data = [] } = useQuery({ queryKey: ["admin", "tributes"], queryFn: async () => (await api.get("/api/admin/tributes")).data });
+  const { data = [] } = useQuery({
+    queryKey: ["admin", "tributes"],
+    queryFn: async () => (await api.get("/api/admin/tributes")).data,
+  });
   const [editing, setEditing] = useState<any | null>(null);
-  const [form, setForm] = useState<any>({ author_group: "children", title: "", body: "", scripture_ref: "", scripture_text: "", published: false, order: 0 });
-  function reset() { setEditing(null); setForm({ author_group: "children", title: "", body: "", scripture_ref: "", scripture_text: "", published: false, order: 0 }); }
-  function startEdit(t: any) { setEditing(t); setForm({ author_group: t.author_group, title: t.title, body: t.body, scripture_ref: t.scripture_ref ?? "", scripture_text: t.scripture_text ?? "", published: t.published, order: t.order }); }
+  const [form, setForm] = useState<any>({
+    author_group: "children", title: "", body: "",
+    scripture_ref: "", scripture_text: "", published: false, order: 0,
+  });
+
+  function reset() {
+    setEditing(null);
+    setForm({ author_group: "children", title: "", body: "", scripture_ref: "", scripture_text: "", published: false, order: 0 });
+  }
+  function startEdit(t: any) {
+    setEditing(t);
+    setForm({
+      author_group: t.author_group, title: t.title, body: t.body,
+      scripture_ref: t.scripture_ref ?? "", scripture_text: t.scripture_text ?? "",
+      published: t.published, order: t.order,
+    });
+  }
   async function save() {
     try {
-      if (editing) { await api.patch(`/api/admin/tributes/${editing.id}`, form); setMsg("Tribute updated"); }
-      else { await api.post("/api/admin/tributes", form); setMsg("Tribute added"); }
+      if (editing) {
+        await api.patch(`/api/admin/tributes/${editing.id}`, form);
+        setMsg("Tribute updated");
+      } else {
+        await api.post("/api/admin/tributes", form);
+        setMsg("Tribute added");
+      }
       qc.invalidateQueries({ queryKey: ["admin", "tributes"] });
       qc.invalidateQueries({ queryKey: ["tributes"] });
       reset();
-    } catch { setMsg("Failed to save tribute"); }
+    } catch {
+      setMsg("Failed to save tribute");
+    }
   }
+
   return (
     <div>
       <h2 className="display text-xl mb-3">Tributes</h2>
@@ -170,8 +243,24 @@ function TributesTab({ qc, setMsg }: any) {
             <span className="truncate">{t.title} {t.published ? "" : "(draft)"}</span>
             <div className="flex gap-2 shrink-0">
               <button onClick={() => startEdit(t)} className="text-xs text-navy/70">Edit</button>
-              <button onClick={async () => { await api.patch(`/api/admin/tributes/${t.id}`, { published: !t.published }); qc.invalidateQueries({ queryKey: ["admin", "tributes"] }); }} className="text-xs">{t.published ? "Unpublish" : "Publish"}</button>
-              <button onClick={async () => { await api.delete(`/api/admin/tributes/${t.id}`); qc.invalidateQueries({ queryKey: ["admin", "tributes"] }); }} className="text-red-600 text-xs">Delete</button>
+              <button
+                onClick={async () => {
+                  await api.patch(`/api/admin/tributes/${t.id}`, { published: !t.published });
+                  qc.invalidateQueries({ queryKey: ["admin", "tributes"] });
+                }}
+                className="text-xs"
+              >
+                {t.published ? "Unpublish" : "Publish"}
+              </button>
+              <button
+                onClick={async () => {
+                  await api.delete(`/api/admin/tributes/${t.id}`);
+                  qc.invalidateQueries({ queryKey: ["admin", "tributes"] });
+                }}
+                className="text-red-600 text-xs"
+              >
+                Delete
+              </button>
             </div>
           </li>
         ))}
@@ -189,10 +278,13 @@ function TributesTab({ qc, setMsg }: any) {
           <input className="input" placeholder="Scripture reference" value={form.scripture_ref} onChange={(e) => setForm({ ...form, scripture_ref: e.target.value })} />
           <input className="input" placeholder="Scripture text" value={form.scripture_text} onChange={(e) => setForm({ ...form, scripture_text: e.target.value })} />
           <textarea className="input" rows={5} placeholder="Body" value={form.body} onChange={(e) => setForm({ ...form, body: e.target.value })} />
-          <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.published} onChange={(e) => setForm({ ...form, published: e.target.checked })} />Published</label>
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" checked={form.published} onChange={(e) => setForm({ ...form, published: e.target.checked })} />
+            Published
+          </label>
           <div className="flex gap-2">
-            <button className="btn-primary flex-1" onClick={save}>{editing ? "Save changes" : "Add Tribute"}</button>
-            {editing && <button className="btn-ghost" onClick={reset}>Cancel</button>}
+            <button className="ui-btn-primary flex-1" onClick={save}>{editing ? "Save changes" : "Add Tribute"}</button>
+            {editing && <button className="ui-btn-outline" onClick={reset}>Cancel</button>}
           </div>
         </div>
       </div>
@@ -201,20 +293,32 @@ function TributesTab({ qc, setMsg }: any) {
 }
 
 function BioTab({ qc, setMsg }: any) {
-  const { data = [] } = useQuery({ queryKey: ["admin", "bio"], queryFn: async () => (await api.get("/api/admin/biography")).data });
+  const { data = [] } = useQuery({
+    queryKey: ["admin", "bio"],
+    queryFn: async () => (await api.get("/api/admin/biography")).data,
+  });
   const [editing, setEditing] = useState<any | null>(null);
   const [form, setForm] = useState<any>({ year: "", title: "", body: "", order: 0 });
+
   function reset() { setEditing(null); setForm({ year: "", title: "", body: "", order: 0 }); }
   function startEdit(b: any) { setEditing(b); setForm({ year: b.year, title: b.title, body: b.body, order: b.order }); }
   async function save() {
     try {
-      if (editing) { await api.patch(`/api/admin/biography/${editing.id}`, form); setMsg("Entry updated"); }
-      else { await api.post("/api/admin/biography", form); setMsg("Entry added"); }
+      if (editing) {
+        await api.patch(`/api/admin/biography/${editing.id}`, form);
+        setMsg("Entry updated");
+      } else {
+        await api.post("/api/admin/biography", form);
+        setMsg("Entry added");
+      }
       qc.invalidateQueries({ queryKey: ["admin", "bio"] });
       qc.invalidateQueries({ queryKey: ["biography"] });
       reset();
-    } catch { setMsg("Failed to save entry"); }
+    } catch {
+      setMsg("Failed to save entry");
+    }
   }
+
   return (
     <div>
       <h2 className="display text-xl mb-3">Biography entries</h2>
@@ -224,7 +328,15 @@ function BioTab({ qc, setMsg }: any) {
             <span className="truncate">{b.year} — {b.title}</span>
             <div className="flex gap-2 shrink-0">
               <button onClick={() => startEdit(b)} className="text-xs text-navy/70">Edit</button>
-              <button onClick={async () => { await api.delete(`/api/admin/biography/${b.id}`); qc.invalidateQueries({ queryKey: ["admin", "bio"] }); }} className="text-red-600 text-xs">Delete</button>
+              <button
+                onClick={async () => {
+                  await api.delete(`/api/admin/biography/${b.id}`);
+                  qc.invalidateQueries({ queryKey: ["admin", "bio"] });
+                }}
+                className="text-red-600 text-xs"
+              >
+                Delete
+              </button>
             </div>
           </li>
         ))}
@@ -237,8 +349,8 @@ function BioTab({ qc, setMsg }: any) {
           <textarea className="input" rows={4} placeholder="Body" value={form.body} onChange={(e) => setForm({ ...form, body: e.target.value })} />
           <input type="number" className="input" placeholder="Order" value={form.order} onChange={(e) => setForm({ ...form, order: Number(e.target.value) })} />
           <div className="flex gap-2">
-            <button className="btn-primary flex-1" onClick={save}>{editing ? "Save changes" : "Add Entry"}</button>
-            {editing && <button className="btn-ghost" onClick={reset}>Cancel</button>}
+            <button className="ui-btn-primary flex-1" onClick={save}>{editing ? "Save changes" : "Add Entry"}</button>
+            {editing && <button className="ui-btn-outline" onClick={reset}>Cancel</button>}
           </div>
         </div>
       </div>
@@ -247,20 +359,32 @@ function BioTab({ qc, setMsg }: any) {
 }
 
 function AnnouncersTab({ qc, setMsg }: any) {
-  const { data = [] } = useQuery({ queryKey: ["admin", "announcers"], queryFn: async () => (await api.get("/api/admin/announcers")).data });
+  const { data = [] } = useQuery({
+    queryKey: ["admin", "announcers"],
+    queryFn: async () => (await api.get("/api/admin/announcers")).data,
+  });
   const [editing, setEditing] = useState<any | null>(null);
   const [form, setForm] = useState<any>({ title: "", name: "", role: "announcer", order: 0 });
+
   function reset() { setEditing(null); setForm({ title: "", name: "", role: "announcer", order: 0 }); }
   function startEdit(a: any) { setEditing(a); setForm({ title: a.title, name: a.name, role: a.role, order: a.order }); }
   async function save() {
     try {
-      if (editing) { await api.patch(`/api/admin/announcers/${editing.id}`, form); setMsg("Announcer updated"); }
-      else { await api.post("/api/admin/announcers", form); setMsg("Announcer added"); }
+      if (editing) {
+        await api.patch(`/api/admin/announcers/${editing.id}`, form);
+        setMsg("Announcer updated");
+      } else {
+        await api.post("/api/admin/announcers", form);
+        setMsg("Announcer added");
+      }
       qc.invalidateQueries({ queryKey: ["admin", "announcers"] });
       qc.invalidateQueries({ queryKey: ["announcers"] });
       reset();
-    } catch { setMsg("Failed to save announcer"); }
+    } catch {
+      setMsg("Failed to save announcer");
+    }
   }
+
   return (
     <div>
       <h2 className="display text-xl mb-3">Announcers</h2>
@@ -270,7 +394,15 @@ function AnnouncersTab({ qc, setMsg }: any) {
             <span className="truncate">{a.name} — {a.title}</span>
             <div className="flex gap-2 shrink-0">
               <button onClick={() => startEdit(a)} className="text-xs text-navy/70">Edit</button>
-              <button onClick={async () => { await api.delete(`/api/admin/announcers/${a.id}`); qc.invalidateQueries({ queryKey: ["admin", "announcers"] }); }} className="text-red-600 text-xs">Delete</button>
+              <button
+                onClick={async () => {
+                  await api.delete(`/api/admin/announcers/${a.id}`);
+                  qc.invalidateQueries({ queryKey: ["admin", "announcers"] });
+                }}
+                className="text-red-600 text-xs"
+              >
+                Delete
+              </button>
             </div>
           </li>
         ))}
@@ -286,8 +418,8 @@ function AnnouncersTab({ qc, setMsg }: any) {
           </select>
           <input type="number" className="input" placeholder="Order" value={form.order} onChange={(e) => setForm({ ...form, order: Number(e.target.value) })} />
           <div className="flex gap-2">
-            <button className="btn-primary flex-1" onClick={save}>{editing ? "Save changes" : "Add Announcer"}</button>
-            {editing && <button className="btn-ghost" onClick={reset}>Cancel</button>}
+            <button className="ui-btn-primary flex-1" onClick={save}>{editing ? "Save changes" : "Add Announcer"}</button>
+            {editing && <button className="ui-btn-outline" onClick={reset}>Cancel</button>}
           </div>
         </div>
       </div>
@@ -295,55 +427,74 @@ function AnnouncersTab({ qc, setMsg }: any) {
   );
 }
 
-function AnnouncementsTab({ qc, setMsg }: any) {
-  const { data = [] } = useQuery({ queryKey: ["admin", "announcements"], queryFn: async () => (await api.get("/api/admin/announcements")).data });
-  const [editing, setEditing] = useState<any | null>(null);
-  const [form, setForm] = useState<any>({ title: "", body: "", published: true });
-  function reset() { setEditing(null); setForm({ title: "", body: "", published: true }); }
-  function startEdit(a: any) { setEditing(a); setForm({ title: a.title, body: a.body, published: a.published }); }
-  async function save() {
-    try {
-      if (editing) { await api.patch(`/api/admin/announcements/${editing.id}`, form); setMsg("Announcement updated"); }
-      else { await api.post("/api/admin/announcements", form); setMsg("Announcement added"); }
-      qc.invalidateQueries({ queryKey: ["admin", "announcements"] });
-      qc.invalidateQueries({ queryKey: ["announcements"] });
-      reset();
-    } catch { setMsg("Failed to save announcement"); }
+function PhotosTab({ qc, setMsg }: any) {
+  const { data = [] } = useQuery({
+    queryKey: ["admin", "photos"],
+    queryFn: async () => (await api.get("/api/admin/photos")).data,
+  });
+  const API = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
+  const absUrl = (u: string) => (u.startsWith("http") ? u : `${API}${u}`);
+
+  async function del(id: number) {
+    if (!confirm("Delete this photo? The file will also be removed.")) return;
+    await api.delete(`/api/admin/photos/${id}`);
+    qc.invalidateQueries({ queryKey: ["admin", "photos"] });
+    setMsg("Deleted");
   }
+  async function approve(id: number) {
+    await api.patch(`/api/admin/photos/${id}`, { approved: true });
+    qc.invalidateQueries({ queryKey: ["admin", "photos"] });
+    setMsg("Approved");
+  }
+
   return (
     <div>
-      <h2 className="display text-xl mb-3">Announcements</h2>
-      <ul className="divide-y divide-navy/5 mb-4">
-        {data.map((a: any) => (
-          <li key={a.id} className="py-2 flex items-center justify-between text-sm gap-2">
-            <span className="truncate">{a.title} {a.published ? "" : "(draft)"}</span>
+      <h2 className="display text-xl mb-3">Photos</h2>
+      <ul className="divide-y divide-navy/5">
+        {data.map((p: any) => (
+          <li key={p.id} className="py-2 flex items-center justify-between text-sm gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <img
+                src={absUrl(p.thumb_url ?? p.url)}
+                alt={p.caption ?? "photo"}
+                className="w-12 h-12 object-cover rounded-lg border border-navy/10 shrink-0"
+                loading="lazy"
+              />
+              <div className="min-w-0">
+                <p className="truncate text-navy">{p.caption || "(no caption)"}</p>
+                <p className="text-xs text-navy/55">
+                  {p.album} · {p.approved ? "approved" : "pending"}
+                </p>
+              </div>
+            </div>
             <div className="flex gap-2 shrink-0">
-              <button onClick={() => startEdit(a)} className="text-xs text-navy/70">Edit</button>
-              <button onClick={async () => { await api.delete(`/api/admin/announcements/${a.id}`); qc.invalidateQueries({ queryKey: ["admin", "announcements"] }); }} className="text-red-600 text-xs">Delete</button>
+              {!p.approved && (
+                <button onClick={() => approve(p.id)} className="text-green-700 text-xs">Approve</button>
+              )}
+              <button onClick={() => del(p.id)} className="text-red-600 text-xs">Delete</button>
             </div>
           </li>
         ))}
       </ul>
-      <div className="border-t border-navy/10 pt-4">
-        <p className="label-caps mb-2">{editing ? `Editing #${editing.id}` : "Add announcement"}</p>
-        <div className="grid gap-2">
-          <input className="input" placeholder="Title" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
-          <textarea className="input" rows={4} placeholder="Body" value={form.body} onChange={(e) => setForm({ ...form, body: e.target.value })} />
-          <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.published} onChange={(e) => setForm({ ...form, published: e.target.checked })} />Published</label>
-          <div className="flex gap-2">
-            <button className="btn-primary flex-1" onClick={save}>{editing ? "Save changes" : "Add Announcement"}</button>
-            {editing && <button className="btn-ghost" onClick={reset}>Cancel</button>}
-          </div>
-        </div>
-      </div>
     </div>
   );
 }
 
 function CondolencesTab({ qc, setMsg }: any) {
-  const { data = [] } = useQuery({ queryKey: ["admin", "condolences"], queryFn: async () => (await api.get("/api/admin/condolences")).data });
-  async function approve(id: number) { await api.patch(`/api/admin/condolences/${id}`, { approved: true }); qc.invalidateQueries({ queryKey: ["admin", "condolences"] }); setMsg("Approved"); }
-  async function del(id: number) { await api.delete(`/api/admin/condolences/${id}`); qc.invalidateQueries({ queryKey: ["admin", "condolences"] }); setMsg("Deleted"); }
+  const { data = [] } = useQuery({
+    queryKey: ["admin", "condolences"],
+    queryFn: async () => (await api.get("/api/admin/condolences")).data,
+  });
+  async function approve(id: number) {
+    await api.patch(`/api/admin/condolences/${id}`, { approved: true });
+    qc.invalidateQueries({ queryKey: ["admin", "condolences"] });
+    setMsg("Approved");
+  }
+  async function del(id: number) {
+    await api.delete(`/api/admin/condolences/${id}`);
+    qc.invalidateQueries({ queryKey: ["admin", "condolences"] });
+    setMsg("Deleted");
+  }
   return (
     <div>
       <h2 className="display text-xl mb-3">Condolences</h2>
@@ -352,7 +503,9 @@ function CondolencesTab({ qc, setMsg }: any) {
           <li key={c.id} className="py-2 flex items-center justify-between text-sm gap-2">
             <span className="truncate">{c.name}: {c.message}</span>
             <div className="flex gap-2 shrink-0">
-              {!c.approved && <button onClick={() => approve(c.id)} className="text-green-700 text-xs">Approve</button>}
+              {!c.approved && (
+                <button onClick={() => approve(c.id)} className="text-green-700 text-xs">Approve</button>
+              )}
               <button onClick={() => del(c.id)} className="text-red-600 text-xs">Delete</button>
             </div>
           </li>
@@ -362,17 +515,181 @@ function CondolencesTab({ qc, setMsg }: any) {
   );
 }
 
+function AnnouncementsTab({ qc, setMsg }: any) {
+  const { data = [] } = useQuery({
+    queryKey: ["admin", "announcements"],
+    queryFn: async () => (await api.get("/api/admin/announcements")).data,
+  });
+  const [editing, setEditing] = useState<any | null>(null);
+  const [form, setForm] = useState<any>({ title: "", body: "", published: true });
+
+  function reset() { setEditing(null); setForm({ title: "", body: "", published: true }); }
+  function startEdit(a: any) { setEditing(a); setForm({ title: a.title, body: a.body, published: a.published }); }
+
+  async function save() {
+    try {
+      if (editing) {
+        await api.patch(`/api/admin/announcements/${editing.id}`, form);
+        setMsg("Announcement updated");
+      } else {
+        await api.post("/api/admin/announcements", form);
+        setMsg("Announcement added");
+      }
+
+      if (form.published) {
+        try {
+          await api.post("/api/push/send", {
+            title: form.title,
+            body: form.body,
+            url: "/",
+          });
+        } catch { /* push may fail if VAPID not configured */ }
+      }
+
+      qc.invalidateQueries({ queryKey: ["admin", "announcements"] });
+      qc.invalidateQueries({ queryKey: ["announcements", "public"] });
+      reset();
+    } catch {
+      setMsg("Failed to save announcement");
+    }
+  }
+
+  return (
+    <div>
+      <h2 className="display text-xl mb-3">Announcements</h2>
+      <ul className="divide-y divide-navy/5 mb-4">
+        {data.map((a: any) => (
+          <li key={a.id} className="py-2 flex items-center justify-between text-sm gap-2">
+            <span className="truncate">{a.title} {a.published ? "" : "(draft)"}</span>
+            <div className="flex gap-2 shrink-0">
+              <button onClick={() => startEdit(a)} className="text-xs text-navy/70">Edit</button>
+              <button
+                onClick={async () => {
+                  await api.delete(`/api/admin/announcements/${a.id}`);
+                  qc.invalidateQueries({ queryKey: ["admin", "announcements"] });
+                }}
+                className="text-red-600 text-xs"
+              >
+                Delete
+              </button>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <div className="border-t border-navy/10 pt-4">
+        <p className="label-caps mb-2">{editing ? `Editing #${editing.id}` : "Add announcement"}</p>
+        <div className="grid gap-2">
+          <input className="input" placeholder="Title" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
+          <textarea className="input" rows={4} placeholder="Body" value={form.body} onChange={(e) => setForm({ ...form, body: e.target.value })} />
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" checked={form.published} onChange={(e) => setForm({ ...form, published: e.target.checked })} />
+            Published
+          </label>
+          <div className="flex gap-2">
+            <button className="ui-btn-primary flex-1" onClick={save}>{editing ? "Save changes" : "Add Announcement"}</button>
+            {editing && <button className="ui-btn-outline" onClick={reset}>Cancel</button>}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function LiveTab({ setMsg }: any) {
+  const qc = useQueryClient();
+  const { data } = useQuery({
+    queryKey: ["admin", "live"],
+    queryFn: async () => (await api.get("/api/live")).data,
+  });
+  const [form, setForm] = useState<any>({ enabled: false, url: "", title: "Live Stream" });
+
+  useEffect(() => {
+    if (data) setForm({ enabled: data.enabled, url: data.url, title: data.title });
+  }, [data]);
+
+  async function save() {
+    try {
+      await api.put("/api/live", form);
+      qc.invalidateQueries({ queryKey: ["live", "config"] });
+      qc.invalidateQueries({ queryKey: ["admin", "live"] });
+      setMsg(form.enabled ? "Live stream enabled" : "Live stream disabled");
+    } catch {
+      setMsg("Failed to save live stream settings");
+    }
+  }
+
+  return (
+    <div className="space-y-4">
+      <h2 className="display text-xl">Live Stream</h2>
+      <p className="text-sm text-navy/60">
+        Paste a YouTube or Facebook live URL. When enabled, a "Live now" banner appears on Home.
+      </p>
+
+      <div className="space-y-2">
+        <label className="ui-label block">Title</label>
+        <input
+          value={form.title}
+          onChange={(e) => setForm({ ...form, title: e.target.value })}
+          className="ui-input"
+          placeholder="Burial & Funeral Service"
+        />
+      </div>
+
+      <div className="space-y-2">
+        <label className="ui-label block">Stream URL</label>
+        <input
+          value={form.url}
+          onChange={(e) => setForm({ ...form, url: e.target.value })}
+          className="ui-input"
+          placeholder="https://youtube.com/live/..."
+        />
+      </div>
+
+      <label className="flex items-center gap-2 text-sm cursor-pointer">
+        <input
+          type="checkbox"
+          checked={form.enabled}
+          onChange={(e) => setForm({ ...form, enabled: e.target.checked })}
+          className="w-4 h-4 accent-gold"
+        />
+        <span className="font-medium text-navy">Enable live stream</span>
+        {form.enabled && (
+          <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-red-100 text-red-700">
+            Live
+          </span>
+        )}
+      </label>
+
+      <button onClick={save} className="ui-btn-primary w-full">
+        Save live stream settings
+      </button>
+    </div>
+  );
+}
+
 function CodesTab({ qc, setMsg }: any) {
-  const { data = [] } = useQuery({ queryKey: ["admin", "codes"], queryFn: async () => (await api.get("/api/admin/codes")).data });
-  async function revoke(id: number) { await api.patch(`/api/admin/codes/${id}/revoke`); qc.invalidateQueries({ queryKey: ["admin", "codes"] }); setMsg("Revoked"); }
+  const { data = [] } = useQuery({
+    queryKey: ["admin", "codes"],
+    queryFn: async () => (await api.get("/api/admin/codes")).data,
+  });
+  async function revoke(id: number) {
+    await api.patch(`/api/admin/codes/${id}/revoke`);
+    qc.invalidateQueries({ queryKey: ["admin", "codes"] });
+    setMsg("Revoked");
+  }
+
   return (
     <div>
       <h2 className="display text-xl mb-3">Access Codes</h2>
       <ul className="divide-y divide-navy/5">
         {data.map((c: any) => (
           <li key={c.id} className="py-2 flex items-center justify-between text-sm gap-2">
-            <span className="truncate">{c.label} — {c.role} — uses {c.uses}{c.max_uses ? `/${c.max_uses}` : ""} {c.revoked ? "(revoked)" : ""}</span>
-            {!c.revoked && <button onClick={() => revoke(c.id)} className="text-red-600 text-xs shrink-0">Revoke</button>}
+            <span className="truncate">
+              {c.label} — {c.role} — uses {c.uses}{c.max_uses ? `/${c.max_uses}` : ""} {c.revoked ? "(revoked)" : ""}
+            </span>
+            {!c.revoked && (
+              <button onClick={() => revoke(c.id)} className="text-red-600 text-xs shrink-0">Revoke</button>
+            )}
           </li>
         ))}
       </ul>
