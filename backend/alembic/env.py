@@ -36,15 +36,21 @@ def run_migrations_offline() -> None:
 
 def run_migrations_online() -> None:
     from sqlalchemy import create_engine
-    connectable = create_engine(
-        settings.database_url,
-        poolclass=pool.NullPool,
-    )
+    from sqlalchemy.engine import make_url
+
+    # Force the psycopg (v3) driver — SQLAlchemy 2.1 defaults bare
+    # postgresql:// URLs to psycopg2, which is not installed.
+    url = settings.database_url
+    if url.startswith("postgresql://"):
+        url = url.replace("postgresql://", "postgresql+psycopg://", 1)
+    elif url.startswith("postgres://"):
+        url = url.replace("postgres://", "postgresql+psycopg://", 1)
+
+    connectable = create_engine(url, poolclass=pool.NullPool)
     with connectable.connect() as connection:
         context.configure(connection=connection, target_metadata=target_metadata)
         with context.begin_transaction():
             context.run_migrations()
-
 
 if context.is_offline_mode():
     run_migrations_offline()
