@@ -10,9 +10,20 @@ from app.models.rsvp import Rsvp
 from app.models.condolence import Condolence
 from app.models.announcement import Announcement
 from app.models.audit_log import AuditLog
+from app.models.push_subscription import PushSubscription
 
 __all__ = [
-    "User", "AccessCode", "Household", "ServiceEvent", "Tribute",
-    "BiographyEntry", "Photo", "Announcer", "Rsvp", "Condolence",
-    "Announcement", "AuditLog",
+    "User",
+    "AccessCode",
+    "Household",
+    "ServiceEvent",
+    "Tribute",
+    "BiographyEntry",
+    "Photo",
+    "Announcer",
+    "Rsvp",
+    "Condolence",
+    "Announcement",
+    "AuditLog",
+    "PushSubscription",
 ]

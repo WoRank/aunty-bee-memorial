@@ -18,6 +18,8 @@ class Settings(BaseSettings):
     s3_secret_key: str | None = None
 
     admin_bootstrap_code: str = "AUNTY-BEE-ADMIN-2027"
+    vapid_private_key: str = ""
+    vapid_public_key: str = ""
 
     @property
     def cors_origin_list(self) -> list[str]:
