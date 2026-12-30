@@ -26,6 +26,7 @@ const actions = [
   { to: "/biography", label: "Life & Times", sub: "Her story", icon: "dove" as const },
   { to: "/location", label: "Location", sub: "Directions", icon: "pin" as const },
   { to: "/gallery", label: "Gallery", sub: "Treasured moments", icon: "image" as const },
+  { to: "/donate", label: "Support the Family", sub: "Make a contribution", icon: "heart" as const },
 ];
 
 export default function Home() {

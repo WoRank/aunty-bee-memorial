@@ -21,7 +21,7 @@ type Tab =
   | "codes"
   | "users"
   | "audit"
-  | "live";
+  | "live" | "donations";
 
 const TABS: { id: Tab; label: string }[] = [
   { id: "overview", label: "Overview" },
@@ -33,6 +33,7 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "photos", label: "Photos" },
   { id: "condolences", label: "Condolences" },
   { id: "announcements", label: "Announcements" },
+  { id: "donations", label: "Donations" },
   { id: "live", label: "Live Stream" },
   { id: "codes", label: "Access Codes" },
   { id: "users", label: "Users" },
@@ -103,6 +104,7 @@ export default function Admin() {
           {tab === "condolences" && <CondolencesTab qc={qc} setMsg={setMsg} />}
           {tab === "announcements" && <AnnouncementsTab qc={qc} setMsg={setMsg} />}
           {tab === "live" && <LiveTab setMsg={setMsg} />}
+          {tab === "donations" && <DonationsTab qc={qc} setMsg={setMsg} />}
           {tab === "codes" && <CodesTab qc={qc} setMsg={setMsg} />}
           {tab === "users" && <AdminUsers />}
           {tab === "audit" && <AdminAudit />}
@@ -690,6 +692,120 @@ function CodesTab({ qc, setMsg }: any) {
             {!c.revoked && (
               <button onClick={() => revoke(c.id)} className="text-red-600 text-xs shrink-0">Revoke</button>
             )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function DonationsTab({ qc, setMsg }: any) {
+  const { data, isLoading } = useQuery({
+    queryKey: ["admin", "donations"],
+    queryFn: async () => (await api.get("/api/donations")).data,
+  });
+
+  const donations = data?.donations ?? [];
+  const total = data?.total ?? 0;
+
+  async function toggleStatus(d: any) {
+    await api.patch(`/api/donations/${d.id}`, {
+      status: d.status === "confirmed" ? "pledged" : "confirmed",
+    });
+    qc.invalidateQueries({ queryKey: ["admin", "donations"] });
+    setMsg(d.status === "confirmed" ? "Marked as pledged" : "Marked as confirmed");
+  }
+
+  async function del(id: number) {
+    if (!confirm("Delete this donation record?")) return;
+    await api.delete(`/api/donations/${id}`);
+    qc.invalidateQueries({ queryKey: ["admin", "donations"] });
+    setMsg("Deleted");
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between">
+        <h2 className="display text-xl">Donations</h2>
+        <div className="text-right">
+          <p className="text-[10px] uppercase tracking-wider text-navy/55">Total pledged</p>
+          <p className="font-serif text-2xl font-semibold text-gold tabular-nums">
+            GHS {total.toFixed(2)}
+          </p>
+        </div>
+      </div>
+
+      {isLoading && <p className="text-sm text-navy/60">Loading…</p>}
+      {!isLoading && donations.length === 0 && (
+        <div className="glass rounded-3xl p-8 text-center">
+          <div className="w-14 h-14 mx-auto rounded-2xl bg-navy/5 flex items-center justify-center text-navy/40">
+            <Icon name="heart" className="w-6 h-6" />
+          </div>
+          <p className="text-sm text-navy/60 mt-3">No donations yet.</p>
+        </div>
+      )}
+
+      <ul className="space-y-3">
+        {donations.map((d: any) => (
+          <li key={d.id} className="rounded-2xl border border-navy/[0.06] bg-white p-4">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="font-medium text-navy">{d.donor_name}</p>
+                <p className="text-xs text-navy/55">
+                  {d.phone || "—"} {d.email ? `· ${d.email}` : ""}
+                </p>
+                <p className="text-[11px] text-navy/45 mt-0.5">
+                  {new Date(d.created_at).toLocaleString("en-GB", {
+                    day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit",
+                  })}
+                  {" · "}{d.method || "—"}
+                </p>
+              </div>
+              <div className="text-right shrink-0">
+                <p className="font-serif text-xl font-semibold text-navy tabular-nums">
+                  GHS {d.grand_total.toFixed(2)}
+                </p>
+                <span
+                  className={`inline-block text-[9px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full mt-1 ${
+                    d.status === "confirmed"
+                      ? "bg-green-100 text-green-700"
+                      : "bg-gold/15 text-gold"
+                  }`}
+                >
+                  {d.status}
+                </span>
+              </div>
+            </div>
+
+            <div className="mt-3 text-xs text-navy/70 space-y-0.5">
+              {d.items?.map((i: any, idx: number) => (
+                <div key={idx} className="flex justify-between">
+                  <span>{i.item}</span>
+                  <span className="tabular-nums">GHS {Number(i.amount).toFixed(2)}</span>
+                </div>
+              ))}
+            </div>
+
+            {d.note && (
+              <p className="text-xs text-navy/60 mt-2 italic border-l-2 border-gold/40 pl-2">
+                "{d.note}"
+              </p>
+            )}
+
+            <div className="flex gap-2 mt-3">
+              <button
+                onClick={() => toggleStatus(d)}
+                className="text-xs text-navy/70 underline-offset-2 hover:underline"
+              >
+                {d.status === "confirmed" ? "Mark as pledged" : "Mark as confirmed"}
+              </button>
+              <button
+                onClick={() => del(d.id)}
+                className="text-xs text-red-600"
+              >
+                Delete
+              </button>
+            </div>
           </li>
         ))}
       </ul>

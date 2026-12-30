@@ -12,6 +12,7 @@ from app.models.announcement import Announcement
 from app.models.audit_log import AuditLog
 from app.models.push_subscription import PushSubscription
 from app.models.app_setting import AppSetting
+from app.models.donation import Donation
 
 __all__ = [
     "User",
@@ -28,4 +29,5 @@ __all__ = [
     "AuditLog",
     "PushSubscription",
     "AppSetting",
+    "Donation",
 ]

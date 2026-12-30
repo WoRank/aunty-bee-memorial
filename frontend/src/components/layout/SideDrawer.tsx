@@ -19,6 +19,7 @@ const secondary: Item[] = [
   { to: "/condolences", label: "Condolences", icon: "heart" },
   { to: "/announcements", label: "Announcements", icon: "share" },
   { to: "/live", label: "Live Stream", icon: "dove" },
+  { to: "/donate", label: "Support the Family", icon: "heart" },
 ];
 
 export default function SideDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
