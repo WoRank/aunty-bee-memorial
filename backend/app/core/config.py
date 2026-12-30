@@ -25,9 +25,5 @@ class Settings(BaseSettings):
     def cors_origin_list(self) -> list[str]:
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
 
-    resend_api_key: str = ""
-    email_from: str = "Aunty Bee Memorial <noreply@auntybee.memorial>"
-    frontend_url: str = "http://localhost:5173"
-
 
 settings = Settings()
