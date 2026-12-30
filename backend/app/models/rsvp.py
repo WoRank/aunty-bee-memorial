@@ -13,6 +13,7 @@ class Rsvp(Base):
     household_id: Mapped[int] = mapped_column(ForeignKey("households.id"))
     guest_name: Mapped[str] = mapped_column(String(200))
     phone: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    email: Mapped[str | None] = mapped_column(String(200), nullable=True)
     attending_count: Mapped[int] = mapped_column(Integer, default=1)
     events: Mapped[str] = mapped_column(String(200), default="")  # comma-separated
     transport_needed: Mapped[bool] = mapped_column(Boolean, default=False)

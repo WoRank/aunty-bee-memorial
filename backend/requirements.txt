@@ -11,4 +11,4 @@ pillow
 httpx
 pywebpush
 slowapi            # rate limiting
-pytest
+pytestresend==2.6.0
