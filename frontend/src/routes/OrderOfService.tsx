@@ -17,22 +17,22 @@ export default function OrderOfService() {
   return (
     <>
       <AppBar title="Order of Service" subtitle="Burial & Funeral" />
-      <main className="max-w-2xl mx-auto px-5 py-6 pb-28">
+      <main className="max-w-2xl mx-auto px-4 py-6 pb-28 page-bg">
         <div className="card-gold p-5 mb-6 text-center">
-          <p className="label-caps">Friday, 29th January 2027 · 9:00</p>
-          <h2 className="display text-2xl mt-1">Burial & Funeral Service</h2>
-          <p className="text-sm text-navy/70 mt-1">PCG Zimmermann Memorial, Nungua</p>
+          <p className="label-caps text-gold">Friday, 29 January 2027 · 9:00</p>
+          <h2 className="display text-2xl mt-1 text-navy">Burial & Funeral Service</h2>
+          <p className="text-sm text-navy/65 mt-1">PCG Zimmermann Memorial, Nungua</p>
         </div>
 
-        <ol className="space-y-3">
+        <ol className="space-y-2.5">
           {sections.map((s) => (
             <li key={s.order} className="card p-4 flex gap-4 items-start">
-              <span className="font-serif text-gold text-xl leading-none w-8 shrink-0">
+              <span className="font-serif text-gold text-xl leading-none w-8 shrink-0 pt-0.5">
                 {s.order}
               </span>
-              <div className="min-w-0">
-                <p className="font-medium text-navy">{s.title}</p>
-                <p className="text-sm text-navy/65 mt-0.5">{s.content}</p>
+              <div className="min-w-0 flex-1">
+                <p className="font-medium text-navy text-[15px]">{s.title}</p>
+                <p className="text-sm text-navy/60 mt-0.5">{s.content}</p>
               </div>
             </li>
           ))}

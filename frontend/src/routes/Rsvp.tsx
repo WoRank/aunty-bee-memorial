@@ -35,12 +35,12 @@ export default function Rsvp() {
     return (
       <>
         <AppBar title="RSVP" />
-        <main className="max-w-2xl mx-auto px-5 py-16 pb-28 text-center">
-          <div className="w-16 h-16 mx-auto rounded-full bg-gold/15 flex items-center justify-center text-gold">
-            <Icon name="dove" className="w-7 h-7" />
+        <main className="max-w-2xl mx-auto px-4 py-16 pb-28 text-center page-bg">
+          <div className="w-20 h-20 mx-auto rounded-full bg-gold/15 flex items-center justify-center text-gold">
+            <Icon name="dove" className="w-9 h-9" strokeWidth={1.6} />
           </div>
-          <h2 className="display text-2xl mt-5">Thank you</h2>
-          <p className="text-navy/70 mt-2 text-sm">
+          <h2 className="display text-2xl mt-6 text-navy">Thank you</h2>
+          <p className="text-navy/70 mt-2 text-sm leading-relaxed max-w-xs mx-auto">
             Your RSVP has been recorded. The family is grateful for your support.
           </p>
         </main>
@@ -51,8 +51,14 @@ export default function Rsvp() {
   return (
     <>
       <AppBar title="RSVP" subtitle="Let us know you're coming" />
-      <main className="max-w-2xl mx-auto px-5 py-6 pb-28">
-        <form onSubmit={submit} className="card p-6 space-y-5">
+      <main className="max-w-2xl mx-auto px-4 py-6 pb-28 page-bg">
+        <div className="card-gold p-5 mb-5 text-center">
+          <p className="label-caps text-gold">Kindly respond</p>
+          <h2 className="display text-xl mt-1 text-navy">Will you join us?</h2>
+          <p className="text-xs text-navy/60 mt-1">Friday, 29 January 2027</p>
+        </div>
+
+        <form onSubmit={submit} className="card p-5 space-y-5">
           <div>
             <label className="label-caps block mb-2">Household name</label>
             <input
@@ -80,6 +86,7 @@ export default function Rsvp() {
               onChange={(e) => setForm({ ...form, phone: e.target.value })}
               className="input"
               placeholder="+233 …"
+              inputMode="tel"
             />
           </div>
           <div>
@@ -96,7 +103,9 @@ export default function Rsvp() {
           </div>
 
           {error && (
-            <p className="text-red-600 text-sm bg-red-50 rounded-lg py-2 px-3">{error}</p>
+            <p className="text-red-600 text-sm bg-red-50 border border-red-200 rounded-xl py-2.5 px-3">
+              {error}
+            </p>
           )}
 
           <button disabled={busy} className="btn-primary w-full">

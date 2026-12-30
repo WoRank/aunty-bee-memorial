@@ -20,20 +20,29 @@ export default function Tributes() {
   return (
     <>
       <AppBar title="Tributes" subtitle="With love and gratitude" />
-      <main className="max-w-2xl mx-auto px-5 py-6 pb-28 space-y-6">
-        {isLoading && <p className="text-navy/60">Loading…</p>}
+      <main className="max-w-2xl mx-auto px-4 py-6 pb-28 space-y-5 page-bg">
+        {isLoading && (
+          <div className="card p-8 text-center">
+            <p className="text-navy/60 text-sm">Loading…</p>
+          </div>
+        )}
+
         {data?.map((t) => (
           <article key={t.id} className="card p-6">
-            <p className="label-caps mb-2">{t.author_group.replace("_", " ")}</p>
-            <h2 className="display text-2xl">{t.title}</h2>
+            <div className="flex items-center gap-2 mb-3">
+              <span className="h-px w-6 bg-gold" />
+              <p className="label-caps text-gold">{t.author_group.replace("_", " ")}</p>
+            </div>
+
+            <h2 className="display text-2xl text-navy leading-tight">{t.title}</h2>
 
             {t.scripture_ref && (
-              <blockquote className="mt-4 pl-4 border-l-2 border-gold">
+              <blockquote className="mt-5 pl-4 border-l-2 border-gold">
                 <p className="font-serif italic text-navy/80 text-lg leading-relaxed">
                   “{t.scripture_text}”
                 </p>
-                <cite className="block not-italic text-xs text-navy/55 mt-2 tracking-wider uppercase">
-                  {t.scripture_ref}
+                <cite className="block not-italic text-[10px] text-navy/55 mt-2 tracking-[0.15em] uppercase">
+                  — {t.scripture_ref}
                 </cite>
               </blockquote>
             )}
